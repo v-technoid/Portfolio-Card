@@ -143,6 +143,45 @@ export class Sound {
     src.start(t, Math.random()); src.stop(t + .65);
   }
 
+  /** Horn: two notes a bike, car or GT might have. */
+  horn(profile: SoundProfile) {
+    if (!this.ctx || !this.on) return;
+    const t = this.ctx.currentTime;
+    const pitch = profile === "bike" ? [520, 655] : profile === "car" ? [440, 554] : [330, 415];
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.setValueAtTime(.09, t + .34); g.gain.exponentialRampToValueAtTime(.001, t + .45);
+    const f = this.ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2200;
+    for (const hz of pitch) { const o = this.ctx.createOscillator(); o.type = "square"; o.frequency.value = hz; o.connect(f); o.start(t); o.stop(t + .46); }
+    f.connect(g).connect(this.master);
+  }
+
+  /** A knock when you hit something. strength 0..1 */
+  bump(strength: number) {
+    if (!this.ctx || !this.on) return;
+    const t = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource(); src.buffer = this.noise;
+    const lp = this.ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260 + strength * 500;
+    const g = this.ctx.createGain(); g.gain.setValueAtTime(.5 * strength, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+    const o = this.ctx.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + .2);
+    const og = this.ctx.createGain(); og.gain.setValueAtTime(.35 * strength, t); og.gain.exponentialRampToValueAtTime(.001, t + .25);
+    src.connect(lp).connect(g).connect(this.master); o.connect(og).connect(this.master);
+    src.start(t, Math.random()); src.stop(t + .32); o.start(t); o.stop(t + .26);
+  }
+
+  /** A bright two note chime: a stop reached, a token found. */
+  chime(high = false) {
+    if (!this.ctx || !this.on) return;
+    const t = this.ctx.currentTime;
+    const notes = high ? [988, 1319, 1760] : [659, 988];
+    notes.forEach((hz, i) => {
+      const o = this.ctx!.createOscillator(), g = this.ctx!.createGain();
+      o.type = "sine"; o.frequency.value = hz;
+      const s = t + i * .08;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.11, s + .01); g.gain.exponentialRampToValueAtTime(.001, s + .5);
+      o.connect(g).connect(this.master); o.start(s); o.stop(s + .52);
+    });
+  }
+
   /** Small interface sounds. */
   tick(kind: "tap" | "turn" | "go" = "tap") {
     if (!this.ctx || !this.on) return;

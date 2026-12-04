@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vishnuppriyan PL</title>
-  <meta name="description" content="Vishnuppriyan PL is a software development engineer at Visteon and the maker of Corpus and Chalkline. Pick a ride and drive through his work." />
+  <meta name="description" content="Vishnuppriyan PL is a software development engineer at Visteon and the maker of Corpus and Chalkline. Pick a ride and drive around a small city to find his work." />
   <meta name="theme-color" content="#0c0a1c" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preload" href="/fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin />
@@ -15,12 +15,12 @@
   </script>
 </head>
 <body>
-  <a class="skip" href="#about">Skip to content</a>
+  <a class="skip" href="#quick" data-quick>Skip the game: read everything on one page</a>
 
   <div class="loader" aria-hidden="true">
     <p class="loader__word"><span class="loader__dot"></span><span class="loader__text">வணக்கம்</span></p>
     <p class="loader__pct"><span id="pct">0</span>%</p>
-    <p class="loader__note">Opening the garage</p>
+    <p class="loader__note">Building the city</p>
     <svg class="loader__curve" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M0 0 H100 V100 Q50 100 0 100 Z" /></svg>
   </div>
   <div class="wipe" aria-hidden="true"></div>
@@ -30,11 +30,14 @@
   <!-- Garage: choose a vehicle before the drive -->
   <section class="garage" id="garage" aria-label="Choose your ride">
     <p class="garage__me">Vishnuppriyan PL</p>
-    <button class="lite" id="lite" type="button" aria-pressed="false" title="Fewer cars and effects, for older phones and laptops">
-      <span class="lite__dot" aria-hidden="true"></span>Lite mode
-    </button>
+    <div class="garage__top">
+      <button class="lite" id="lite" type="button" aria-pressed="false" title="Fewer cars and effects, for older phones and laptops">
+        <span class="lite__dot" aria-hidden="true"></span>Lite mode
+      </button>
+      <button class="pill" type="button" data-quick>Quick view</button>
+    </div>
     <div class="garage__info">
-      <p class="garage__step">Choose your ride<span class="garage__tip">. Click a vehicle or use the buttons below.</span></p>
+      <p class="garage__step">Choose your ride<span class="garage__tip">, then drive around the city to find my story.</span></p>
       <h2 class="garage__name" id="ride-name" aria-live="polite">Concept GT</h2>
       <p class="garage__line" id="ride-line">Low, wide and loud. For dramatic entrances.</p>
       <ul class="garage__spec" id="ride-spec"><li>4 wheels</li><li>Petrol</li><li>Loud</li></ul>
@@ -72,169 +75,179 @@
     </div>
   </section>
 
-  <header class="nav">
-    <a class="nav__name" href="#start">Vishnuppriyan</a>
-    <a class="nav__cta" href="#contact">Say hello</a>
-  </header>
-
-  <!-- Instrument cluster: the telltales on the right are the controls -->
-  <aside class="cluster" aria-label="Drive controls">
-    <div class="cluster__gear" id="gear" aria-hidden="true">P</div>
-    <div class="cluster__speed" aria-hidden="true"><span id="speed">0</span><small>km/h</small></div>
-    <div class="cluster__route" aria-hidden="true">
-      <ol>
-        <li data-for="start">Start</li>
-        <li data-for="about">About</li>
-        <li data-for="work">Experience</li>
-        <li data-for="projects">Projects</li>
-        <li data-for="wins">Wins</li>
-        <li data-for="skills">Skills</li>
-        <li data-for="contact">Contact</li>
-      </ol>
-      <div class="cluster__bar"><span id="route-fill"></span></div>
-    </div>
-    <div class="telltales">
-      <button class="tt" id="tt-ride" type="button" aria-label="Change vehicle" data-tip="Change vehicle">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.2" /><path d="M12 14.2V20M4 11l6 .6M20 11l-6 .6" /></svg>
-        <span class="tt__label">Change ride</span>
-      </button>
-      <button class="tt tt--green" id="tt-light" type="button" aria-pressed="true" aria-label="Headlights: switch between night and day" data-tip="Night and day">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5c-4 0-7 3-7 7s3 7 7 7z" /><path d="M14 7l6 1.5M14 11l6 1.5M14 15l6 1.5" /></svg>
-      </button>
-      <button class="tt" id="tt-sound" type="button" aria-pressed="false" aria-label="Sound" data-tip="Sound">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" /><path class="tt__wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /></svg>
-      </button>
-    </div>
-  </aside>
-
-  <main id="drive">
-    <section id="start" class="ch ch--start">
-      <div class="start">
-        <h1 class="start__name">Vishnuppriyan<span class="sub">PL</span></h1>
-        <p class="start__role">Software development engineer at Visteon. I write the logic behind the warning lights on a car's dashboard, and build web products on the side.</p>
-        <p class="start__hint"><span class="wheel" aria-hidden="true"></span>Scroll to drive. Scroll back to reverse.</p>
+  <!-- Driving view: everything here sits over the 3D city -->
+  <div class="hud" id="hud" inert>
+    <div class="hud__top">
+      <div class="hud__me">
+        <p class="hud__name">Vishnuppriyan PL</p>
+        <p class="hud__progress"><span id="stops-done">0</span> of 14 stops<span class="hud__sep" aria-hidden="true"></span><span id="tokens-done">0</span> of 10 skills</p>
       </div>
-    </section>
+      <div class="hud__next" id="next" aria-live="polite"><span class="hud__next-dot" id="next-dot"></span><span id="next-text">Next stop: About me</span></div>
+      <div class="hud__buttons">
+        <button class="pill pill--solid" type="button" data-quick>Quick view</button>
+        <button class="tt" id="tt-ride" type="button" aria-label="Change vehicle" data-tip="Change vehicle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="2.2" /><path d="M12 14.2V20M4 11l6 .6M20 11l-6 .6" /></svg>
+        </button>
+        <button class="tt" id="tt-cam" type="button" aria-label="Change camera" data-tip="Camera (C)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="2" /><path d="M16 11l5-3v8l-5-3z" /></svg>
+        </button>
+        <button class="tt tt--green" id="tt-light" type="button" aria-pressed="true" aria-label="Headlights: switch between night and day" data-tip="Night and day">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5c-4 0-7 3-7 7s3 7 7 7z" /><path d="M14 7l6 1.5M14 11l6 1.5M14 15l6 1.5" /></svg>
+        </button>
+        <button class="tt" id="tt-sound" type="button" aria-pressed="false" aria-label="Sound" data-tip="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" /><path class="tt__wave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /></svg>
+        </button>
+        <button class="tt" id="tt-help" type="button" aria-label="Controls" data-tip="Controls (?)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6v.4M12 17h.01" /></svg>
+        </button>
+      </div>
+    </div>
 
-    <section id="about" class="ch ch--about">
-      <div class="card card--right" data-reveal>
-        <h2>About</h2>
-        <p class="lead">I'm a software engineer at Visteon in Coimbatore. I own the telltale feature: the logic that decides when each warning light on a car's instrument cluster turns on.</p>
-        <p>I studied Computer Science with AI and ML at VIT Chennai. Outside work I build browser tools that keep your data on your own device, like Corpus and Chalkline.</p>
-        <dl class="facts">
-          <div><dt>From</dt><dd>Madurai, working in Coimbatore</dd></div>
-          <div><dt>Studied</dt><dd>B.Tech CSE (AI and ML), VIT Chennai, CGPA 8.51</dd></div>
-          <div><dt>Competes on</dt><dd>LeetCode (Guardian) and Codeforces (Specialist)</dd></div>
+    <div class="map" id="map">
+      <canvas id="map-canvas" aria-label="City map. Tap a stop to drive there." role="img"></canvas>
+      <button class="map__size" id="map-size" type="button" aria-label="Show the big map (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+      </button>
+    </div>
+
+    <div class="gauge" aria-hidden="true">
+      <span class="gauge__gear" id="gear">N</span>
+      <span class="gauge__speed"><span id="speed">0</span><small>km/h</small></span>
+    </div>
+
+    <div class="stick" id="stick" aria-hidden="true"><span class="stick__knob" id="knob"></span></div>
+    <button class="horn" id="horn" type="button" aria-label="Horn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z" /><path d="M16 9l4-2M16 12h5M16 15l4 2" /></svg>
+    </button>
+
+    <aside class="panel" id="panel" aria-live="polite" hidden>
+      <button class="panel__close" id="panel-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <div class="panel__body" id="panel-body"></div>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="help" id="help" hidden>
+    <div class="help__card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <h2 id="help-title">How to drive</h2>
+      <div class="help__cols">
+        <dl class="help__keys help__keys--keys">
+          <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dt><dd>Drive and steer</dd></div>
+          <div><dt><kbd>Space</kbd></dt><dd>Brake</dd></div>
+          <div><dt><kbd>H</kbd></dt><dd>Horn</dd></div>
+          <div><dt><kbd>C</kbd></dt><dd>Change camera</dd></div>
+          <div><dt><kbd>M</kbd></dt><dd>Big map</dd></div>
+          <div><dt><kbd>R</kbd></dt><dd>Back to the start</dd></div>
+        </dl>
+        <dl class="help__keys help__keys--touch">
+          <div><dt>Joystick</dt><dd>Push up to drive, down to reverse, sideways to steer</dd></div>
+          <div><dt>Map</dt><dd>Tap a dot to drive there</dd></div>
         </dl>
       </div>
-    </section>
+      <p class="help__goal">Drive into the glowing rings to read about my work. Follow the arrow, or tap a dot on the map. Gold diamonds on the ring road are skills to collect.</p>
+      <button class="btn btn--go" id="help-go" type="button">Let's drive</button>
+    </div>
+  </div>
 
-    <section id="work" class="ch ch--stops">
-      <div class="card card--title" data-reveal><h2>Experience</h2><p>Each role is on a sign. Read it as you pass.</p></div>
-      <article class="stop" data-stop="sign">
-        <div class="card" data-reveal>
+  <!-- Quick view: the whole story on one page, for anyone who would rather read than drive -->
+  <div class="quick" id="quick" role="dialog" aria-modal="true" aria-labelledby="quick-title" hidden>
+    <div class="quick__inner">
+      <header class="quick__head">
+        <div>
+          <h1 class="quick__name" id="quick-title">Vishnuppriyan PL</h1>
+          <p class="quick__role">Software development engineer at Visteon. I write the logic behind the warning lights on a car's dashboard, and build web products on the side.</p>
+        </div>
+        <div class="quick__actions">
+          <a class="btn btn--ghost" href="Vishnuppriyan_PL_Resume.pdf" target="_blank" rel="noopener">Open résumé</a>
+          <button class="btn btn--go" id="quick-close" type="button">Back to the city</button>
+        </div>
+      </header>
+
+      <div class="quick__grid">
+        <h2 class="quick__h">About</h2>
+        <article class="card" data-stop="about">
+          <p class="when">About me</p>
+          <h3>Hi, I'm Vishnuppriyan</h3>
+          <p class="lead">I'm a software engineer at Visteon in Coimbatore. I own the telltale feature: the logic that decides when each warning light on a car's instrument cluster turns on.</p>
+          <p>I studied Computer Science with AI and ML at VIT Chennai. Outside work I build browser tools that keep your data on your own device, like Corpus and Chalkline.</p>
+          <dl class="facts">
+            <div><dt>From</dt><dd>Madurai, working in Coimbatore</dd></div>
+            <div><dt>Studied</dt><dd>B.Tech CSE (AI and ML), VIT Chennai, CGPA 8.51</dd></div>
+            <div><dt>Competes on</dt><dd>LeetCode (Guardian) and Codeforces (Specialist)</dd></div>
+          </dl>
+        </article>
+
+        <h2 class="quick__h">Experience</h2>
+        <article class="card" data-stop="work-1">
           <p class="when">August 2025 to now</p>
           <h3>Software Development Engineer</h3>
           <p class="org">Visteon, Coimbatore</p>
           <p>Feature owner for telltale warning logic across <b><span data-count="7">7</span>+</b> vehicle programs. Redesigned the telltale module to cut CPU load by <b><span data-count="18">18</span>%</b>, with no defects shipped.</p>
-        </div>
-      </article>
-      <article class="stop" data-stop="sign">
-        <div class="card" data-reveal>
+        </article>
+        <article class="card" data-stop="work-2">
           <p class="when">January to June 2025</p>
           <h3>Software Development Engineer, Intern</h3>
           <p class="org">Visteon, Coimbatore</p>
           <p>Rebuilt the unit testing workflow, which cut debugging time by <b><span data-count="29">29</span>%</b> and sped up releases by <b><span data-count="15">15</span>%</b>. Also built an internal portal that halved onboarding time for teams in other countries.</p>
-        </div>
-      </article>
-      <article class="stop" data-stop="sign">
-        <div class="card" data-reveal>
+        </article>
+        <article class="card" data-stop="work-3">
           <p class="when">August 2023 to July 2024</p>
           <h3>Head of App Development, Design and Video</h3>
           <p class="org">VITeach and TechnoVIT, VIT Chennai</p>
           <p>Shipped <b><span data-count="50">50</span>+</b> digital products with student teams, grew reach by <b><span data-count="35">35</span>%</b>, and trained 20+ volunteers across 4 university events.</p>
-        </div>
-      </article>
-    </section>
+        </article>
 
-    <section id="projects" class="ch ch--stops">
-      <div class="card card--title" data-reveal><h2>Projects</h2><p>Four screens on one tower. Scroll, or use the arrows, to turn it.</p></div>
-      <article class="stop pstop" data-stop="project">
-        <div class="card" data-reveal>
-          <p class="when">1 of 4</p>
+        <h2 class="quick__h">Projects</h2>
+        <article class="card" data-stop="proj-1">
+          <p class="when">Project</p>
           <h3>Corpus</h3>
           <p>A private net worth tracker and money planner. Add up PPF, EPF, funds, stocks, gold and loans, then plan goals and taxes for 8 countries. No sign up and no server: every number stays in your browser.</p>
           <ul class="tags"><li>Works offline</li><li>22 calculators</li><li>Free</li></ul>
-          <div class="card__row">
-            <a class="btn btn--link" href="https://corpusnetworth.in" target="_blank" rel="noopener">Open corpusnetworth.in</a>
-            <span class="pnav"><button type="button" data-pgo="-1" aria-label="Previous project" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button><button type="button" data-pgo="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button></span>
-          </div>
-        </div>
-      </article>
-      <article class="stop pstop" data-stop="project">
-        <div class="card" data-reveal>
-          <p class="when">2 of 4</p>
+          <a class="btn btn--link" href="https://corpusnetworth.in" target="_blank" rel="noopener">Open corpusnetworth.in</a>
+        </article>
+        <article class="card" data-stop="proj-2">
+          <p class="when">Project</p>
           <h3>Chalkline</h3>
           <p>A free flowchart maker and online whiteboard. Draw diagrams, turn code into flowcharts, work together live, and open draw.io, Excalidraw and Visio files. Your boards are never uploaded.</p>
           <ul class="tags"><li>Code to diagram</li><li>Live collaboration</li><li>Installable</li></ul>
-          <div class="card__row">
-            <a class="btn btn--link" href="https://chalkline.in" target="_blank" rel="noopener">Open chalkline.in</a>
-            <span class="pnav"><button type="button" data-pgo="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button><button type="button" data-pgo="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button></span>
-          </div>
-        </div>
-      </article>
-      <article class="stop pstop" data-stop="project">
-        <div class="card" data-reveal>
-          <p class="when">3 of 4</p>
+          <a class="btn btn--link" href="https://chalkline.in" target="_blank" rel="noopener">Open chalkline.in</a>
+        </article>
+        <article class="card" data-stop="proj-3">
+          <p class="when">Project</p>
           <h3>Screen Studio</h3>
           <p>Screen recording, editing and audio splitting on one page, written in plain JavaScript with the Canvas and Web Audio APIs. Blur, redact and export without any backend.</p>
           <ul class="tags"><li>5 tools in 1</li><li>Fully offline</li><li>No server cost</li></ul>
-          <div class="card__row">
-            <a class="btn btn--link" href="https://screen-studio-seven.vercel.app/" target="_blank" rel="noopener">Open Screen Studio</a>
-            <span class="pnav"><button type="button" data-pgo="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button><button type="button" data-pgo="1" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button></span>
-          </div>
-        </div>
-      </article>
-      <article class="stop pstop" data-stop="project">
-        <div class="card" data-reveal>
-          <p class="when">4 of 4</p>
+          <a class="btn btn--link" href="https://screen-studio-seven.vercel.app/" target="_blank" rel="noopener">Open Screen Studio</a>
+        </article>
+        <article class="card" data-stop="proj-4">
+          <p class="when">Project</p>
           <h3>Prescription reader</h3>
           <p>A YOLOv8 model that reads handwritten prescriptions with <b><span data-count="94">94</span>%</b> accuracy, then sends medicine reminders. In testing, people took their doses on time <b><span data-count="23">23</span>%</b> more often.</p>
           <ul class="tags"><li>PyTorch</li><li>YOLOv8</li><li>Reminders</li></ul>
-          <div class="card__row">
-            <a class="btn btn--link" href="https://github.com/v-technoid/MediMate" target="_blank" rel="noopener">See the code</a>
-            <span class="pnav"><button type="button" data-pgo="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button><button type="button" data-pgo="1" aria-label="Next project" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button></span>
-          </div>
-        </div>
-      </article>
-    </section>
+          <a class="btn btn--link" href="https://github.com/v-technoid/MediMate" target="_blank" rel="noopener">See the code</a>
+        </article>
 
-    <section id="wins" class="ch ch--stops">
-      <div class="card card--title" data-reveal><h2>Wins</h2><p>Look up. They're on the gantries.</p></div>
-      <article class="stop" data-stop="gantry">
-        <div class="card card--small" data-reveal>
+        <h2 class="quick__h">Wins</h2>
+        <article class="card" data-stop="win-1">
           <p class="when">Gear Up Hackathon 2025, Visteon</p>
           <h3>1st place worldwide</h3>
           <p>First among <b><span data-count="80">80</span>+</b> teams across 6 locations, and 5th in the regional round.</p>
-        </div>
-      </article>
-      <article class="stop" data-stop="gantry">
-        <div class="card card--small" data-reveal>
+        </article>
+        <article class="card" data-stop="win-2">
           <p class="when">Tata Imagination Challenge 2024</p>
           <h3>National semi finalist</h3>
           <p>Chosen from more than <b><span data-count="314000">314,000</span></b> engineers.</p>
-        </div>
-      </article>
-      <article class="stop" data-stop="gantry">
-        <div class="card card--small" data-reveal>
+        </article>
+        <article class="card" data-stop="win-3">
           <p class="when">Research</p>
           <h3>Published in a Springer journal</h3>
           <p>Co-author of "Multi-scale Attention Modules with Pyramid Vision Transformer". Impact factor 2.8.</p>
           <a class="btn btn--link" href="https://link.springer.com/article/10.1140/epjs/s11734-025-01731-8" target="_blank" rel="noopener">Read the paper</a>
-        </div>
-      </article>
-      <article class="stop" data-stop="gantry">
-        <div class="card card--small" data-reveal>
+        </article>
+        <article class="card" data-stop="win-4">
           <p class="when">Competitive programming</p>
           <h3>LeetCode Guardian, <span data-count="2184">2184</span></h3>
           <p>Also a Specialist on Codeforces, rated <span data-count="1560">1560</span>.</p>
@@ -242,47 +255,47 @@
             <a class="btn btn--link" href="https://leetcode.com/u/vishnuppriyan_/" target="_blank" rel="noopener">LeetCode</a>
             <a class="btn btn--link" href="https://codeforces.com/profile/vishnuppriyan_" target="_blank" rel="noopener">Codeforces</a>
           </div>
-        </div>
-      </article>
-    </section>
+        </article>
 
-    <section id="skills" class="ch ch--skills">
-      <div class="card card--right" data-reveal>
-        <h2>Skills</h2>
-        <p>The big ones are painted on the road. Here is the full list.</p>
-        <dl class="facts">
-          <div><dt>Languages</dt><dd>C, Java, Python, JavaScript, HTML, CSS</dd></div>
-          <div><dt>Frameworks and databases</dt><dd>Spring Boot, React, Redux, Node.js, TensorFlow, PyTorch, MySQL, MongoDB, PostgreSQL</dd></div>
-          <div><dt>Tools</dt><dd>Git, GitLab, Jira, Postman, Docker, Jenkins</dd></div>
-          <div><dt>Architecture</dt><dd>REST APIs, microservices, CI/CD pipelines, system design, LLMs</dd></div>
-          <div><dt>Certified</dt><dd>Azure AI Fundamentals, Azure Administrator, AWS Cloud Practitioner</dd></div>
-        </dl>
-      </div>
-    </section>
+        <h2 class="quick__h">Skills</h2>
+        <article class="card" data-stop="skills">
+          <p class="when">Toolbox</p>
+          <h3>Skills</h3>
+          <p>The big ones are painted on this street, and hidden as gold tokens on the ring road. Here is the full list.</p>
+          <dl class="facts">
+            <div><dt>Languages</dt><dd>C, Java, Python, JavaScript, HTML, CSS</dd></div>
+            <div><dt>Frameworks and databases</dt><dd>Spring Boot, React, Redux, Node.js, TensorFlow, PyTorch, MySQL, MongoDB, PostgreSQL</dd></div>
+            <div><dt>Tools</dt><dd>Git, GitLab, Jira, Postman, Docker, Jenkins</dd></div>
+            <div><dt>Architecture</dt><dd>REST APIs, microservices, CI/CD pipelines, system design, LLMs</dd></div>
+            <div><dt>Certified</dt><dd>Azure AI Fundamentals, Azure Administrator, AWS Cloud Practitioner</dd></div>
+          </dl>
+        </article>
 
-    <section id="contact" class="ch ch--contact">
-      <div class="card card--contact" data-reveal>
-        <h2>Let's talk</h2>
-        <p>You've arrived. Send a message here, or write to me directly.</p>
-        <a class="mail" href="mailto:pl.vishnuppriyan@gmail.com">pl.vishnuppriyan@gmail.com</a>
-        <form class="form" id="contact-form" novalidate>
-          <label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required />
-          <label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required />
-          <label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="4" required></textarea>
-          <button class="btn btn--go" type="submit">Send message</button>
-          <p class="form__status" role="status" aria-live="polite"></p>
-        </form>
-        <ul class="socials">
-          <li><a href="https://linkedin.com/in/vishnuppriyanpl" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="https://github.com/v-technoid" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://leetcode.com/u/vishnuppriyan_/" target="_blank" rel="noopener">LeetCode</a></li>
-          <li><a href="https://codeforces.com/profile/vishnuppriyan_" target="_blank" rel="noopener">Codeforces</a></li>
-          <li><a href="Vishnuppriyan_PL_Resume.pdf" target="_blank" rel="noopener">Résumé</a></li>
-        </ul>
-        <p class="credit">© 2026 Vishnuppriyan PL. Built with Three.js. Sports car: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a> by Eric Chadwick for the Khronos Group, CC BY 4.0, modified.</p>
+        <h2 class="quick__h">Contact</h2>
+        <article class="card card--contact" data-stop="contact">
+          <p class="when">Pit stop</p>
+          <h3>Let's talk</h3>
+          <p>Send a message here, or write to me directly.</p>
+          <a class="mail" href="mailto:pl.vishnuppriyan@gmail.com">pl.vishnuppriyan@gmail.com</a>
+          <form class="form" id="contact-form" novalidate>
+            <label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required />
+            <label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required />
+            <label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="4" required></textarea>
+            <button class="btn btn--go" type="submit">Send message</button>
+            <p class="form__status" role="status" aria-live="polite"></p>
+          </form>
+          <ul class="socials">
+            <li><a href="https://linkedin.com/in/vishnuppriyanpl" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://github.com/v-technoid" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://leetcode.com/u/vishnuppriyan_/" target="_blank" rel="noopener">LeetCode</a></li>
+            <li><a href="https://codeforces.com/profile/vishnuppriyan_" target="_blank" rel="noopener">Codeforces</a></li>
+            <li><a href="Vishnuppriyan_PL_Resume.pdf" target="_blank" rel="noopener">Résumé</a></li>
+          </ul>
+        </article>
       </div>
-    </section>
-  </main>
+      <p class="credit">© 2026 Vishnuppriyan PL. Built with Three.js. Sports car: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a> by Eric Chadwick for the Khronos Group, CC BY 4.0, modified.</p>
+    </div>
+  </div>
 
   <script type="module" src="/src/main.ts"></script>
 </body>

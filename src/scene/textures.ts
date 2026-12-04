@@ -26,7 +26,11 @@ export function glowTexture(): Texture {
   grad.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
-  return tex(c, false);
+  // Upload premultiplied, so the colour channels fade too. alphaMap reads the green
+  // channel, and without this the soft edge would become a hard disc.
+  const t = tex(c, false);
+  t.premultiplyAlpha = true;
+  return t;
 }
 
 /** Asphalt with fine grain, tiled along the road. */
